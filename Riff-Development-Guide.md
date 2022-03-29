@@ -1,11 +1,9 @@
-# Riff Development Guide
-
 This guide explains how you can work on the various parts of the Riff platform; client,
 platform API, data API ...
 
-Because the components are inter-related, you will need to have all of these repositories
+Because the components are inter-related, you will want to have all of these repositories
 cloned locally. You do not need to have the following directory structure (you may set
-environment variables to point to other locations) but the defaults are set to work with
+environment variables to point to other locations) but many defaults are set to work with
 this relative directory layout.
 
 ```
@@ -14,8 +12,16 @@ this relative directory layout.
 ├── riff-metrics
 ├── riff-rtc
 ├── riff-server
+├── riff-video-foundation
+├── riff-jitsi-platform
+├── jitsi-meet
 └── signalmaster
 ```
+
+* `riff-rtc` and `signalmaster` were part of riff remote v1 and you may decide to skip them. The
+`riff-docker` repo still supports running them via docker-compose services to have a localhost
+environment for development. There has not been a comparable localhost environment setup for riff
+remote v2 (jitsi-meet based) or the v3 currently under development (riff-foundation w/ embedded jitsi).
 
 ## Initial setup
 
@@ -27,7 +33,7 @@ this relative directory layout.
 - make (GNU Make 4.1 is known to work)
 - Python 3.8+ (only for needed for deploying)
 - docker-compose 1.29.2+ (https://docs.docker.com/compose/install/)
-- node 14+ (https://nodejs.org/en/download/)
+- node 16, npm 8 (https://nodejs.org/en/download/)
 
 #### Access to private packages and images
 
@@ -51,28 +57,33 @@ access token you just created. This should create the file `~/.npmrc`.
 npm login --scope=@rifflearning --registry=https://npm.pkg.github.com  
 ```
 
-Login to docker for the GitHub Package Registry. The password it asks for is the personal
+Login to docker for the GitHub Container Registry. The password it asks for is the personal
 access token you just created. On linux docker stores configuration in `~/.docker/config.json`.
 
 ```
-docker login docker.pkg.github.com
+docker login ghcr.io
 ```
 
 ### Clone and initialize working directories
 
-If you've added an ssh key to your GitHub account you might prefer to clone the repos using
-ssh rather than https (change `https://github.com/` to `git@github.com:` below).
+If you haven't yet added an ssh key to your GitHub account you should do so. It will be
+easier and more secure to use your ssh key to clone and subsequently fetch from the
+repositories than to create and use an access token although you can do that.
 
-(riff-metrics is optional, and only needed if you are going to work on it.)
+There are git clone commands for all of the repositories I listed above although you may not
+need them all at this time.
 
 ```sh
 mkdir riff
 cd riff
-git clone https://github.com/rifflearning/riff-docker.git
-git clone https://github.com/rifflearning/riff-metrics.git
-git clone https://github.com/rifflearning/riff-rtc.git
-git clone https://github.com/rifflearning/riff-server.git
-git clone https://github.com/rifflearning/signalmaster.git
+git clone git@github.com:rifflearning/riff-docker.git
+git clone git@github.com:rifflearning/riff-metrics.git
+git clone git@github.com:rifflearning/riff-rtc.git
+git clone git@github.com:rifflearning/riff-server.git
+git clone git@github.com:rifflearning/riff-video-foundation.git
+git clone git@github.com:rifflearning/riff-jitsi-platform.git
+git clone git@github.com:rifflearning/jitsi-meet.git
+git clone git@github.com:rifflearning/signalmaster.git
 cd riff-docker
 make pull-images
 make init-rtc
@@ -80,15 +91,15 @@ make init-server
 make init-signalmaster
 ```
 
-
-Lastly you will need to create a local development configuration file
-that contains the _secret_ values such as firebase keys for riff-rtc.
+If you want to run riff remote v1 locally you will need to create a local development
+configuration file that contains the _secret_ values such as firebase keys for riff-rtc.
 Ask another developer for it on our slack, it should be named `local-development.yml`
 and will be copied to `riff-rtc/config`. This file should never be
 committed to the repository.
 
-You may also need a `local-development.yml` file w/ the keys for using twilio
-in signalmaster/config. But you may also be fine w/o using twilio for signaling.
+Also for running riff remote v1 locally you may need a `local-development.yml` file w/ the
+keys for using twilio in signalmaster/config. But you may also be fine w/o using twilio
+for signaling.
 
 ### Create development docker images
 
